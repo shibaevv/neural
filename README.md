@@ -1,4 +1,4 @@
-# micrograd
+# Neural
 
 ## Build commands
 <details>
@@ -13,6 +13,7 @@
     ./mvnw dependency:sources
     ./mvnw dependency:tree -DoutputFile=dependency.txt
     ./mvnw clean install
+    ./mvnw clean install -pl micrograd
 
     ps aux | grep java
     kill -9 PID
@@ -37,7 +38,6 @@
     ./target/page-builder
 
 ## References
-* [micrograd::original/python](https://github.com/karpathy/micrograd)
 * [Native Images with Spring Boot and GraalVM](https://www.baeldung.com/spring-native-intro)
 * [Building Native Images with Maven: An End-to-End Guide](https://graalvm.github.io/native-build-tools/latest/end-to-end-maven-guide.html)
 * [Spring Framework: Ahead of Time Optimizations](https://docs.spring.io/spring-framework/reference/core/aot.html#aot.hints.register-reflection)

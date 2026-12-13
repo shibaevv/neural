@@ -19,7 +19,7 @@ import lombok.ToString;
 public class Value {
 
     @ToString.Include
-    private final double data;
+    private double data; // final 
 
     private final Set<Value> prev; // children
 
@@ -28,10 +28,16 @@ public class Value {
     private final String label;
 
     @Builder.Default
-    private double grad = 0.0;
+    private BackwardFunction backward = () -> {};
 
     @Builder.Default
-    private BackwardFunction backward = () -> {};
+    private double grad = 0.0;
+
+    public static Value of(double other) {
+        return Value.builder()
+                .data(other)
+                .build();
+    }
 
     public Value add(Value other) {
         final var output = Value.builder()
@@ -48,9 +54,7 @@ public class Value {
     }
 
     public Value add(double other) {
-        return this.add(Value.builder()
-                .data(other)
-                .build());
+        return this.add(Value.of(other));
     }
 
     // Negation
@@ -64,9 +68,7 @@ public class Value {
     }
 
     public Value sub(double other) {
-        return this.sub(Value.builder()
-                .data(other)
-                .build());
+        return this.sub(Value.of(other));
     }
 
     // Multiplication
@@ -85,9 +87,7 @@ public class Value {
     }
 
     public Value mul(double other) {
-        return this.mul(Value.builder()
-                .data(other)
-                .build());
+        return this.mul(Value.of(other));
     }
 
     // Division: defined as multiplication by the reciprocal.
@@ -96,9 +96,7 @@ public class Value {
     }
 
     public Value div(double other) {
-        return this.div(Value.builder()
-                .data(other)
-                .build());
+        return this.div(Value.of(other));
     }
 
     // Exponent
