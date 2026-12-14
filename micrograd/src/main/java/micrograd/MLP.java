@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/** multi-layer perceptron. */
+/** Multi-Layer Perceptron. */
 public class MLP implements Module {
 
     private final List<Layer> layers = new ArrayList<>();

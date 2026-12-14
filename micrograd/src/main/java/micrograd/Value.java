@@ -10,6 +10,7 @@ import java.util.Set;
 
 import lombok.Builder;
 import lombok.Getter;
+import lombok.Setter;
 
 /** Stores a single scalar value and its gradient. */
 @Getter
@@ -29,13 +30,19 @@ public class Value {
 
     private final String label;
 
+    @Setter
     @Builder.Default
-    private BackwardFunction backward = () -> {};
+    private BackwardFunction backward = BackwardFunction.EMPTY;
 
     public static Value of(double other) {
         return Value.builder()
                 .data(other)
                 .build();
+    }
+
+    @Override
+    public String toString() {
+        return "" + this.data;
     }
 
     public void addData(double value) {
@@ -46,6 +53,10 @@ public class Value {
         this.grad = 0.0;
     }
 
+    public void addGrad(double value) {
+        this.grad += value;
+    }
+
     public Value add(Value other) {
         final var output = Value.builder()
                 .data(this.data + other.data)
@@ -54,8 +65,8 @@ public class Value {
                 //.label("?")
                 .build();
         output.backward = () -> {
-            this.grad += output.grad;
-            other.grad += output.grad;
+            this.addGrad(output.grad);
+            other.addGrad(output.grad);
         };
         return output;
     }
@@ -87,8 +98,8 @@ public class Value {
                 //.label("?")
                 .build();
         output.backward = () -> {
-            this.grad += other.data * output.grad;
-            other.grad += this.data * output.grad;
+            this.addGrad(other.data * output.grad);
+            other.addGrad(this.data * output.grad);
         };
         return output;
     }
@@ -114,7 +125,7 @@ public class Value {
                 .op("**" + exponent)
                 //.label("?")
                 .build();
-        output.backward = () -> this.grad += exponent * Math.pow(this.data, exponent - 1) * output.grad;
+        output.backward = () -> this.addGrad(exponent * Math.pow(this.data, exponent - 1) * output.grad);
         return output;
     }
 
@@ -126,7 +137,7 @@ public class Value {
                 .op("tanh")
                 //.label("?")
                 .build();
-        output.backward = () -> this.grad += (1 - output.data * output.data) * output.grad;
+        output.backward = () -> this.addGrad((1 - output.data * output.data) * output.grad);
         return output;
     }
 
@@ -138,19 +149,7 @@ public class Value {
                 .op("exp")
                 //.label("?")
                 .build();
-        output.backward = () ->  this.grad += output.data * output.grad;
-        return output;
-    }
-
-    // ReLU activation function
-    public Value relu() {
-        final var output = Value.builder()
-                .data(this.data < 0 ? 0 : this.data)
-                .prev(new HashSet<>(Arrays.asList(this)))
-                .op("ReLU")
-                //.label("?")
-                .build();
-        output.backward = () -> this.grad += (this.data > 0 ? 1.0 : 0.0) * output.grad;
+        output.backward = () -> this.addGrad(output.data * output.grad);
         return output;
     }
 
@@ -171,11 +170,6 @@ public class Value {
                 children.forEach(child -> buildTopo(child, visited, topo)));
             topo.add(v);
         }
-    }
-
-    @Override
-    public String toString() {
-        return "" + this.data;
     }
 
 }

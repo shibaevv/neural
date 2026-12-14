@@ -1,8 +1,10 @@
 package micrograd;
 
 @FunctionalInterface
-public interface BackwardFunction {
+interface BackwardFunction {
 
     void apply();
+
+    static BackwardFunction EMPTY = () -> {};
 
 }

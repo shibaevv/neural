@@ -21,7 +21,13 @@ class TestMLP {
         // Label: 1.0 if (x1 + x2 > 1.0), otherwise -1.0.
         final List<List<Value>> xData = new ArrayList<>();
         final List<Double> yData = new ArrayList<>();
-        final Random rand = new Random(42); // fixed seed for reproducibility
+        // fixed seed for reproducibility
+        final int count =
+                + 16 * (nin + 1) // Hidden Layer 1: 16 neurons * (2 weights + 1 bias) = 48 parameters
+                + 16 * (16 + 1)  // Hidden Layer 2: 16 neurons * (16 outputs of L1 + 1 bias) = 272 parameters
+                + 17 + 1;        // Output Layer:   16 weights + 1 bias = 17 parameters
+        log.info("parameters={}", count); // 338
+        final Random rand = new Random(1337); // 1337
         final int n = 100;  // number of examples
         for (int i = 0; i < n; i++) {
             // in [0, 1)
@@ -38,12 +44,12 @@ class TestMLP {
         }
 
         // MLP with 2 input neurons,
-        //   2 hidden layers neural network with 8 neurons,
+        //   2 hidden layers neural network with 16 neurons,
         //   and an output layer with 1 neuron.
         // Here, the hidden layer neurons use ReLU (by default),
         //   and the output layer remains linear.
         // We will apply tanh on the output manually.
-        final MLP mlp = new MLP(nin, new int[] {8, 8, 1});
+        final MLP mlp = new MLP(nin, new int[] {16, 16, 1});
         log.info("{}", mlp);
         final double learningRate = 0.1;
         final int epochs = 100;
@@ -74,7 +80,7 @@ class TestMLP {
 
             // Gradient descent update
             for (Value p : mlp.parameters()) {
-                p.addData(-1 * learningRate * p.getGrad());
+                p.addData(-1.0 * learningRate * p.getGrad());
             }
 
             // Print training loss every 10 epochs

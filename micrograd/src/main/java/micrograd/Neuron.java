@@ -2,20 +2,25 @@ package micrograd;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 /**
  * A single neuron that computes a weighted sum of inputs with an optional nonlinearity.
  */
 public class Neuron implements Module {
 
+    private static final Random RAND = new Random(1337);
+
     /** Weights */
-    private final List<Value> w;
+    private final List<Value> w = new ArrayList<>();
 
     /** Bias */
-    private final Value b;
+    private final Value b = Value.of(0.0);
 
     /** nonlinearity */
     private final boolean nonlin;
+
+    private final ActivationFunction activation = ActivationFunction::relu;
 
     /**
      * Constructs a neuron with the given number of inputs and an optional nonlinearity.
@@ -24,11 +29,9 @@ public class Neuron implements Module {
      */
     public Neuron(int nin, boolean nonlin) {
         this.nonlin = nonlin;
-        this.w = new ArrayList<>();
         for (int i = 0; i < nin; i++) {
-            this.w.add(Value.of(Math.random() * 2 - 1)); // Random weight between -1 and 1
+            this.w.add(Value.of(RAND.nextDouble() * 2 - 1)); // Random weight between -1 and 1
         }
-        this.b = Value.of(0.0);
     }
 
     /**
@@ -37,6 +40,12 @@ public class Neuron implements Module {
      */
     public Neuron(int nin) {
         this(nin, true);
+    }
+
+    @Override
+    public String toString() {
+        // see activation: relu, reluLeaky, elu
+        return (nonlin ? "ReLU" : "Linear") + "Neuron(" + w.size() + ")";
     }
 
     /**
@@ -53,7 +62,11 @@ public class Neuron implements Module {
         for (int i = 0; i < x.size(); i++) {
             act = act.add(w.get(i).mul(x.get(i)));
         }
-        return nonlin ? act.relu() : act;
+        if (nonlin) {
+            //act = act.relu();
+            act = activation.apply(act);
+        }
+        return act;
     }
 
     @Override
@@ -61,11 +74,6 @@ public class Neuron implements Module {
         final List<Value> params = new ArrayList<>(w);
         params.add(b);
         return params;
-    }
-
-    @Override
-    public String toString() {
-        return (nonlin ? "ReLU" : "Linear") + "Neuron(" + w.size() + ")";
     }
 
 }
