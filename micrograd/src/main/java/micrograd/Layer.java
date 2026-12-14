@@ -2,11 +2,12 @@ package micrograd;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /** A layer consisting of multiple neurons. */
 public class Layer implements Module {
 
-    private final List<Neuron> neurons;
+    private final List<Neuron> neurons = new ArrayList<>();
 
     /**
      * Constructs a layer.
@@ -15,7 +16,6 @@ public class Layer implements Module {
      * @param nonlin Whether each neuron should apply a nonlinearity.
      */
     public Layer(int nin, int nout, boolean nonlin) {
-        this.neurons = new ArrayList<>();
         for (int i = 0; i < nout; i++) {
             this.neurons.add(new Neuron(nin, nonlin));
         }
@@ -45,16 +45,9 @@ public class Layer implements Module {
 
     @Override
     public String toString() {
-        final StringBuilder sb = new StringBuilder();
-        sb.append("Layer of [");
-        for (int i = 0; i < neurons.size(); i++) {
-            sb.append(neurons.get(i).toString());
-            if (i < neurons.size() - 1) {
-                sb.append(", ");
-            }
-        }
-        sb.append("]");
-        return sb.toString();
+        return String.format("%n\tLayer of [%1$s]", neurons.stream()
+                .map(Object::toString)
+                .collect(Collectors.joining(", ")));
     }
 
 }

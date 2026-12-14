@@ -8,9 +8,14 @@ import java.util.List;
  */
 public class Neuron implements Module {
 
-    private final List<Value> w;  // Weights
-    private final Value b;        // Bias
-    private final boolean nonlin; // nonlinearity
+    /** Weights */
+    private final List<Value> w;
+
+    /** Bias */
+    private final Value b;
+
+    /** nonlinearity */
+    private final boolean nonlin;
 
     /**
      * Constructs a neuron with the given number of inputs and an optional nonlinearity.

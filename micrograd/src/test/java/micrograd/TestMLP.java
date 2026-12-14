@@ -2,9 +2,10 @@ package micrograd;
 
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
 
@@ -15,75 +16,82 @@ class TestMLP {
 
     @Test
     void test() throws IOException {
-        // Create N training examples with 2 features each.
+        // Create n training examples with 2 features each.
+        final int nin = 2;
         // Label: 1.0 if (x1 + x2 > 1.0), otherwise -1.0.
-        final int N = 100;  // number of examples
-        final List<List<Value>> X = new ArrayList<>();
-        final List<Double> Y = new ArrayList<>();
+        final List<List<Value>> xData = new ArrayList<>();
+        final List<Double> yData = new ArrayList<>();
         final Random rand = new Random(42); // fixed seed for reproducibility
-
-        for (int i = 0; i < N; i++) {
-            final double x1 = rand.nextDouble(); // in [0, 1)
-            final double x2 = rand.nextDouble();
-            final double target = (x1 + x2 > 1.0) ? 1.0 : -1.0;
+        final int n = 100;  // number of examples
+        for (int i = 0; i < n; i++) {
+            // in [0, 1)
+            final List<Double> values = Stream.generate(rand::nextDouble)
+                    .limit(nin)
+                    .collect(Collectors.toList());
+            final double target = values.stream()
+                    .mapToDouble(Double::doubleValue).sum() > 0.5 * nin ? 1.0 : -1.0;
             // Each input is represented as a list of Value objects.
-            X.add(Arrays.asList(Value.of(x1), Value.of(x2)));
-            Y.add(target);
+            xData.add(values.stream()
+                    .map(Value::of)
+                    .collect(Collectors.toList()));
+            yData.add(target);
         }
 
-        // MLP with 2 input neurons, one hidden layer with 4 neurons,
-        // and an output layer with 1 neuron.
-        // Here, the hidden layer neurons use ReLU (by default), and the output layer remains linear.
+        // MLP with 2 input neurons,
+        //   2 hidden layers neural network with 8 neurons,
+        //   and an output layer with 1 neuron.
+        // Here, the hidden layer neurons use ReLU (by default),
+        //   and the output layer remains linear.
         // We will apply tanh on the output manually.
-        final MLP mlp = new MLP(2, new int[] {4, 1});
-        double learningRate = 0.1;
-        int epochs = 100;
-
+        final MLP mlp = new MLP(nin, new int[] {8, 8, 1});
+        log.info("{}", mlp);
+        final double learningRate = 0.1;
+        final int epochs = 100;
         // Training
         for (int epoch = 0; epoch < epochs; epoch++) {
             // Zero gradients from previous iteration.
             mlp.zeroGrad();
 
-            // Initialize total loss.
+            // Initialize total loss
             Value totalLoss = Value.of(0.0);
-
             // Process each training example.
-            for (int i = 0; i < N; i++) {
-                List<Value> x = X.get(i);
-                double target = Y.get(i);
+            for (int i = 0; i < n; i++) {
+                final List<Value> x = xData.get(i);
+                final double target = yData.get(i);
                 // Forward pass
-                List<Value> out = mlp.forward(x);
+                final List<Value> out = mlp.forward(x);
                 // Apply tanh activation at the output.
-                Value pred = out.get(0).tanh();
+                final Value pred = out.get(0).tanh();
                 // Compute mean squared error (MSE) loss
-                Value diff = pred.sub(target);
-                Value loss = diff.pow(2);
+                final Value diff = pred.sub(target);
+                final Value loss = diff.pow(2);
                 totalLoss = totalLoss.add(loss);
             }
-            totalLoss = totalLoss.div(N);
+            totalLoss = totalLoss.div(n);
 
             // Backward pass
             totalLoss.backward();
 
             // Gradient descent update
             for (Value p : mlp.parameters()) {
-                p.setData(p.getData() - learningRate * p.getGrad());
+                p.addData(-1 * learningRate * p.getGrad());
             }
 
-            // Print training loss every 10 epochs.
+            // Print training loss every 10 epochs
             if (epoch % 10 == 0) {
-                log.info("Epoch " + epoch + " Loss: " + totalLoss.getData());
+                log.info("Step {} Loss: {}, accuracy: {}",
+                    epoch, totalLoss.getData(), "?");
             }
         }
 
         log.info("\nFinal predictions on training data:");
-        for (int i = 0; i < N; i++) {
-            List<Value> x = X.get(i);
-            List<Value> out = mlp.forward(x);
-            Value pred = out.get(0).tanh();
-            int prediction = (pred.getData() > 0) ? 1 : -1;
-            log.info("Input: (" + x.get(0).getData() + ", " + x.get(1).getData() + ") " +
-                " Prediction: " + prediction + " (tanh output: " + pred.getData() + ")");
+        for (int i = 0; i < n; i++) {
+            final List<Value> x = xData.get(i);
+            final List<Value> out = mlp.forward(x);
+            final Value pred = out.get(0).tanh();
+            final int prediction = pred.getData() > 0 ? 1 : -1;
+            log.info("Input: {} Prediction: {} (tanh output: {})",
+                x, prediction, pred.getData());
         }
     }
 

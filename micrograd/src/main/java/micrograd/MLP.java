@@ -2,10 +2,12 @@ package micrograd;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
+/** multi-layer perceptron. */
 public class MLP implements Module {
 
-    private final List<Layer> layers;
+    private final List<Layer> layers = new ArrayList<>();
 
     /**
      * Constructs an MLP.
@@ -14,7 +16,6 @@ public class MLP implements Module {
      *              For example, new int[]{16, 16, 1} creates a 3-layer network.
      */
     public MLP(int nin, int[] nouts) {
-        this.layers = new ArrayList<>();
         int szPrev = nin;
         for (int i = 0; i < nouts.length; i++) {
             // Use nonlinearity for all but the last layer.
@@ -48,16 +49,9 @@ public class MLP implements Module {
 
     @Override
     public String toString() {
-        final StringBuilder sb = new StringBuilder();
-        sb.append("MLP of [");
-        for (int i = 0; i < layers.size(); i++) {
-            sb.append(layers.get(i).toString());
-            if (i < layers.size() - 1) {
-                sb.append(", ");
-            }
-        }
-        sb.append("]");
-        return sb.toString();
+        return String.format("MLP of [%1$s]", layers.stream()
+                .map(Object::toString)
+                .collect(Collectors.joining(", ")));
     }
 
 }

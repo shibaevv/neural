@@ -10,7 +10,7 @@ public interface Module {
     /** Resets gradients of all parameters to zero. */
     default void zeroGrad() {
         for (Value p : parameters()) {
-            p.setGrad(0.0);
+            p.zeroGrad();
         }
     }
 

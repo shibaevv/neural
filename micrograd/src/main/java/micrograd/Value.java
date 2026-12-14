@@ -5,24 +5,26 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import lombok.Builder;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
-import lombok.ToString;
+import lombok.Getter;
 
-@Data
-@EqualsAndHashCode(onlyExplicitlyIncluded = true)
-@ToString(onlyExplicitlyIncluded = true)
+/** Stores a single scalar value and its gradient. */
+@Getter
 @Builder
 public class Value {
 
-    @ToString.Include
-    private double data; // final 
+    private double data;
 
-    private final Set<Value> prev; // children
+    @Builder.Default
+    private double grad = 0.0;
 
+    /** children */
+    private final Set<Value> prev;
+
+    /** the operation that produced this node, for graphviz / debugging / etc */
     private final String op;
 
     private final String label;
@@ -30,13 +32,18 @@ public class Value {
     @Builder.Default
     private BackwardFunction backward = () -> {};
 
-    @Builder.Default
-    private double grad = 0.0;
-
     public static Value of(double other) {
         return Value.builder()
                 .data(other)
                 .build();
+    }
+
+    public void addData(double value) {
+        this.data += value;
+    }
+
+    public void zeroGrad() {
+        this.grad = 0.0;
     }
 
     public Value add(Value other) {
@@ -44,11 +51,11 @@ public class Value {
                 .data(this.data + other.data)
                 .prev(new HashSet<>(Arrays.asList(this, other)))
                 .op("+")
-                //.label("")
+                //.label("?")
                 .build();
         output.backward = () -> {
-            this.grad += 1.0 * output.grad;
-            other.grad += 1.0 * output.grad;
+            this.grad += output.grad;
+            other.grad += output.grad;
         };
         return output;
     }
@@ -77,7 +84,7 @@ public class Value {
                 .data(this.data * other.data)
                 .prev(new HashSet<>(Arrays.asList(this, other)))
                 .op("*")
-                //.label("")
+                //.label("?")
                 .build();
         output.backward = () -> {
             this.grad += other.data * output.grad;
@@ -105,11 +112,9 @@ public class Value {
                 .data(Math.pow(this.data, exponent))
                 .prev(new HashSet<>(Arrays.asList(this)))
                 .op("**" + exponent)
-                //.label("")
+                //.label("?")
                 .build();
-        output.backward = () -> {
-            this.grad += exponent * Math.pow(this.data, exponent - 1) * output.grad;
-        };
+        output.backward = () -> this.grad += exponent * Math.pow(this.data, exponent - 1) * output.grad;
         return output;
     }
 
@@ -119,11 +124,9 @@ public class Value {
                 .data(Math.tanh(this.data))
                 .prev(new HashSet<>(Arrays.asList(this)))
                 .op("tanh")
-                //.label("")
+                //.label("?")
                 .build();
-        output.backward = () -> {
-            this.grad += (1 - output.data * output.data) * output.grad;
-        };
+        output.backward = () -> this.grad += (1 - output.data * output.data) * output.grad;
         return output;
     }
 
@@ -133,11 +136,9 @@ public class Value {
                 .data(Math.exp(this.data))
                 .prev(new HashSet<>(Arrays.asList(this)))
                 .op("exp")
-                //.label("")
+                //.label("?")
                 .build();
-        output.backward = () -> {
-            this.grad += output.data * output.grad;
-        };
+        output.backward = () ->  this.grad += output.data * output.grad;
         return output;
     }
 
@@ -147,34 +148,34 @@ public class Value {
                 .data(this.data < 0 ? 0 : this.data)
                 .prev(new HashSet<>(Arrays.asList(this)))
                 .op("ReLU")
-                //.label("")
+                //.label("?")
                 .build();
-        output.backward = () -> {
-            this.grad += (this.data > 0 ? 1.0 : 0.0) * output.grad;
-        };
+        output.backward = () -> this.grad += (this.data > 0 ? 1.0 : 0.0) * output.grad;
         return output;
     }
 
     // Backward pass using topological sort
     public void backward() {
-        List<Value> topo = new ArrayList<>();
-        Set<Value> visited = new HashSet<>();
+        final List<Value> topo = new ArrayList<>();
+        final Set<Value> visited = new HashSet<>();
         buildTopo(this, visited, topo);
         this.grad = 1.0;
         Collections.reverse(topo);
-        for (Value node : topo) {
-            node.backward.apply();
-        }
+        topo.forEach(node -> node.backward.apply());
     }
 
     private void buildTopo(Value v, Set<Value> visited, List<Value> topo) {
         if (!visited.contains(v)) {
             visited.add(v);
-            for (Value child : v.prev) {
-                buildTopo(child, visited, topo);
-            }
+            Optional.ofNullable(v.prev).ifPresent(children ->
+                children.forEach(child -> buildTopo(child, visited, topo)));
             topo.add(v);
         }
+    }
+
+    @Override
+    public String toString() {
+        return "" + this.data;
     }
 
 }
