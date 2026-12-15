@@ -1,5 +1,16 @@
 # micrograd
 
+
+## Run commands
+<details>
+<summary>Click to expand</summary>
+
+    cd micrograd
+    ../mvnw spring-boot:run
+    ../mvnw spring-boot:run -Dspring-boot.run.arguments="--nin=3 --n=100 --epochs=100 --learningRate=0.1 --nouts=16 --nouts=16 --nouts=1"
+
+</details>
+
 ## References
 * [micrograd in Python](https://github.com/karpathy/micrograd)
 * [Micrograd in Java](https://github.com/aneeshpen/Micrograd-in-java)

@@ -11,9 +11,15 @@ public class MLP implements Module {
 
     /**
      * Constructs an MLP.
-     * @param nin Number of input features.
+     * @param nin Number of input neurons/features.
      * @param nouts Array representing the number of neurons in each layer.
-     *              For example, new int[]{16, 16, 1} creates a 3-layer network.
+     * <br/>
+     * For example, new int[] {16, 16, 1} creates a 3-layer network:
+     *   2 hidden layers neural network with 16 neurons,
+     *   and an output layer with 1 neuron.
+     * <br/>
+     * Here, the hidden layer neurons use ReLU (by default),
+     *   and the output layer remains linear.
      */
     public MLP(int nin, int[] nouts) {
         int szPrev = nin;

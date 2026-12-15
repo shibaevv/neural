@@ -13,7 +13,8 @@
     ./mvnw dependency:sources
     ./mvnw dependency:tree -DoutputFile=dependency.txt
     ./mvnw clean install
-    ./mvnw clean install -pl micrograd
+
+    ./mvnw spring-boot:run -pl micrograd
 
     ps aux | grep java
     kill -9 PID
