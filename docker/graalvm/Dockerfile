@@ -21,7 +21,7 @@ RUN groupadd -g 1001 totemsoft && useradd admin -g totemsoft -u 1001 -s/sbin/nol
 USER admin:totemsoft
 
 WORKDIR /app
-ARG EXECUTABLE_FILE=./micrograd/target/neural
+ARG EXECUTABLE_FILE=micrograd/target/neural
 COPY ${EXECUTABLE_FILE} neural
 
 ENTRYPOINT ["/bin/bash", "-c", "./neural"]
