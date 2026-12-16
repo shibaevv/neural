@@ -21,7 +21,7 @@ RUN addgroup -S -g 1001 totemsoft && adduser -S admin -G totemsoft -u 1001 -s/sb
 USER admin:totemsoft
 
 WORKDIR /app
-ARG JAR_FILE=micrograd/target/*.jar
+ARG JAR_FILE=./micrograd/target/*.jar
 COPY ${JAR_FILE} neural.jar
 
 ENTRYPOINT ["java", "-jar", "neural.jar"]
