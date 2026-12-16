@@ -18,6 +18,7 @@ public class Micrograd {
     private static class TrainingData {
         private final List<List<Value>> inputs;
         private final List<Double> targets;
+
         TrainingData(int n) {
             this.inputs = new ArrayList<>(n);
             this.targets = new ArrayList<>(n);

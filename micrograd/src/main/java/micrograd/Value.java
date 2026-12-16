@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
+import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
@@ -30,7 +31,7 @@ public class Value {
 
     private final String label;
 
-    @Setter
+    @Setter(value = AccessLevel.PACKAGE)
     @Builder.Default
     private BackwardFunction backward = BackwardFunction.EMPTY;
 
