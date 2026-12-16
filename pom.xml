@@ -20,7 +20,7 @@
     </modules>
 
     <properties>
-        <jdk.version>26</jdk.version>
+        <jdk.version>25</jdk.version>
     </properties>
 
     <dependencies>

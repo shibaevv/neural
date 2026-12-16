@@ -1,4 +1,4 @@
-FROM container-registry.oracle.com/graalvm/native-image:26
+FROM container-registry.oracle.com/graalvm/native-image:25
 
 LABEL Maintainer="Valeri Chibaev <shibaev.valera@gmail.com>"
 

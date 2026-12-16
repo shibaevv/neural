@@ -22,10 +22,10 @@ jobs:
     steps:
     - name: Checkout
       uses: actions/checkout@v5
-    - name: Set up GraalVM 26
+    - name: Set up GraalVM 25
       uses: graalvm/setup-graalvm@v1
       with:
-        java-version: 26
+        java-version: 25
         distribution: graalvm
         #components: native-image # default
     - name: Build Page Spring-boot JAR
