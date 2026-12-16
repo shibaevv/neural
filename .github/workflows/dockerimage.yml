@@ -2,7 +2,7 @@ name: Docker Image with Java
 
 on:
   push:
-    branches: [ main ]
+    branches: [ master ]
 
 env:
   AWS_REGION: ap-southeast-2                    # set this to your preferred AWS region, e.g. us-west-1
