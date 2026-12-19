@@ -33,11 +33,11 @@ public class MLP implements Module {
 
     /**
      * Applies the MLP to the input.
-     * @param x List of input Values.
+     * @param inputs List of input Values.
      * @return The output of the network as a list of Values.
      */
-    public List<Value> forward(List<Value> x) {
-        List<Value> out = x;
+    public List<Value> forward(List<Value> inputs) {
+        List<Value> out = inputs;
         for (Layer layer : layers) {
             out = layer.forward(out);
         }

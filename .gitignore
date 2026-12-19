@@ -2,5 +2,6 @@
 .project
 .wtpmodules/
 .settings/
+dependency.txt
 target/
 logs/

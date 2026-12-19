@@ -50,17 +50,17 @@ public class Neuron implements Module {
 
     /**
      * Computes the neuron's output given a list of input Values.
-     * @param x List of input Values.
+     * @param inputs List of input Values.
      * @return The computed output Value.
      */
-    public Value forward(List<Value> x) {
-        if (x.size() != w.size()) {
+    public Value forward(List<Value> inputs) {
+        if (inputs.size() != w.size()) {
             throw new IllegalArgumentException("Input size does not match number of weights.");
         }
-        // act = sum(w[i] * x[i]) + b
+        // act = sum(w[i] * inputs[i]) + b
         Value act = this.b;
-        for (int i = 0; i < x.size(); i++) {
-            act = act.add(w.get(i).mul(x.get(i)));
+        for (int i = 0; i < inputs.size(); i++) {
+            act = act.add(w.get(i).mul(inputs.get(i)));
         }
         if (nonlin) {
             //act = act.relu();
