@@ -24,4 +24,6 @@ WORKDIR /app
 ARG JAR_FILE=./micrograd/target/*.jar
 COPY ${JAR_FILE} neural.jar
 
+RUN mkdir -p logs
+
 ENTRYPOINT ["java", "-jar", "neural.jar"]

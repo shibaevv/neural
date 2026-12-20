@@ -9,6 +9,9 @@
     ../mvnw spring-boot:run
     ../mvnw spring-boot:run -Dspring-boot.run.arguments="--nin=3 --n=100 --epochs=100 --learningRate=0.1 --nouts=16 --nouts=16 --nouts=1"
 
+    docker pull totemsoft/micrograd-graalvm:latest
+    docker run totemsoft/micrograd-graalvm:latest
+
 </details>
 
 ## References
