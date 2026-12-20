@@ -24,6 +24,7 @@ WORKDIR /app
 ARG EXECUTABLE_FILE=./micrograd/target/micrograd
 COPY ${EXECUTABLE_FILE} micrograd
 
-RUN mkdir -p ./logs
+# FIXME: cannot create directory './logs': Permission denied
+#RUN mkdir -p ./logs
 
 ENTRYPOINT ["/bin/bash", "-c", "./micrograd"]
