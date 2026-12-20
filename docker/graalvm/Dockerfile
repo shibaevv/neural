@@ -24,7 +24,6 @@ WORKDIR /app
 ARG EXECUTABLE_FILE=./micrograd/target/micrograd
 COPY ${EXECUTABLE_FILE} micrograd
 
-RUN pwd
-#RUN mkdir -p ./logs
+RUN mkdir -p ./logs
 
 ENTRYPOINT ["/bin/bash", "-c", "./micrograd"]
