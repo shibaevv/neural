@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -25,7 +24,7 @@ public class Micrograd {
         }
     }
 
-    public void run(MicrogradArguments args) throws IOException {
+    public void run(Arguments args) throws IOException {
         final int nin = args.getNin();
         final int n = args.getN();
 
@@ -53,9 +52,7 @@ public class Micrograd {
         // fixed seed for reproducibility
         final Random rand = new Random(1337); // 1337
         for (int i = 0; i < n; i++) {
-            // in [0, 1)
-            final List<Double> values = Stream.generate(rand::nextDouble)
-                    .limit(nin)
+            final List<Double> values = rand.doubles(nin).boxed()
                     .collect(Collectors.toList());
             // Each input is represented as a list of Value objects.
             inputs.add(values.stream()
@@ -125,7 +122,7 @@ public class Micrograd {
 
     public static void main(String[] args) throws IOException {
         log.info("Application started!");
-        final var builder = MicrogradArguments.builder();
+        final var builder = Arguments.builder();
         if (args.length > 0) {
             log.info("Arguments received: " + String.join(", ", args));
             final List<Integer> nouts = new ArrayList<>();
@@ -145,7 +142,7 @@ public class Micrograd {
                         builder.epochs(Integer.parseInt(value));
                         break;
                     case "learningRate":
-                        builder.learningRate(Double.valueOf(value));
+                        builder.learningRate(Float.valueOf(value));
                         break;
                     case "nouts":
                         nouts.add(Integer.parseInt(value));
@@ -159,7 +156,7 @@ public class Micrograd {
                 builder.nouts(nouts.stream().mapToInt(Integer::intValue).toArray());
             }
         } else {
-            log.warn("Using default arguments:\n\t{}", MicrogradArguments.DEFAULT_ARGS);
+            log.warn("Using default arguments:\n\t{}", Arguments.DEFAULT_ARGS);
         }
         new Micrograd().run(builder.build());
         log.info("Application completed!");

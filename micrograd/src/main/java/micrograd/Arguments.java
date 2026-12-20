@@ -7,7 +7,7 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 @Builder
-public class MicrogradArguments {
+public class Arguments {
 
     public static final String DEFAULT_ARGS = "--nin=2 --n=100 --epochs=100 --learningRate=0.1 --nouts=16 --nouts=16 --nouts=1";
 
@@ -25,7 +25,7 @@ public class MicrogradArguments {
 
     /** Learning Rate. */
     @Builder.Default
-    private double learningRate = 0.1;
+    private float learningRate = 0.1F;
 
     /** Number of MLP outs */
     @Builder.Default

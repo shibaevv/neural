@@ -10,7 +10,7 @@
 
     ./mvnw -version
     ./mvnw eclipse:clean eclipse:eclipse
-    ./mvnw dependency:sources
+    ./mvnw dependency:resolve-sources
     ./mvnw dependency:tree -DoutputFile=dependency.txt
     ./mvnw clean install
 

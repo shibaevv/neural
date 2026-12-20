@@ -10,7 +10,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 import lombok.extern.log4j.Log4j2;
 import micrograd.Micrograd;
-import micrograd.MicrogradArguments;
+import micrograd.Arguments;
 
 @SpringBootApplication
 @Log4j2
@@ -27,7 +27,7 @@ public class Application implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) throws IOException {
         log.info("Application started!");
-        final var builder = MicrogradArguments.builder();
+        final var builder = Arguments.builder();
         if (args.getSourceArgs().length > 0) {
             log.info("Arguments received: " + String.join(", ", args.getSourceArgs()));
             if (args.containsOption("nin")) {
@@ -40,14 +40,14 @@ public class Application implements ApplicationRunner {
                 builder.epochs(Integer.parseInt(args.getOptionValues("epochs").get(0)));
             }
             if (args.containsOption("learningRate")) {
-                builder.learningRate(Double.valueOf(args.getOptionValues("learningRate").get(0)));
+                builder.learningRate(Float.valueOf(args.getOptionValues("learningRate").get(0)));
             }
             if (args.containsOption("nouts")) {
                 final List<String> nouts = args.getOptionValues("nouts");
                 builder.nouts(nouts.stream().mapToInt(Integer::parseInt).toArray());
             }
         } else {
-            log.warn("Using default arguments:\n\t{}", MicrogradArguments.DEFAULT_ARGS);
+            log.warn("Using default arguments:\n\t{}", Arguments.DEFAULT_ARGS);
         }
         new Micrograd().run(builder.build());
         log.info("Application completed!");
