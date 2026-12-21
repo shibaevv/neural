@@ -31,7 +31,7 @@ jobs:
     - name: Build 'Neural' Spring-boot JAR(s)
       run: ./mvnw -Pnative package --file pom.xml
     - name: Build the Docker image
-      run: docker build . --file docker/graalvm/Dockerfile --tag micrograd-graalvm
+      run: docker build . --file docker/graalvm/Dockerfile --tag micrograd-graalvm --build-arg module=micrograd
     - name: Authenticate
       run: echo ${{ secrets.DOCKERHUB_TOKEN }} | docker login --username shibaevv --password-stdin
     - name: Tag
