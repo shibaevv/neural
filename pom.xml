@@ -132,7 +132,7 @@
 
     <profiles>
         <profile>
-            <id>graalvm</id>
+            <id>native</id>
             <build>
                 <plugins>
                     <plugin>
@@ -140,7 +140,7 @@
                         <artifactId>native-maven-plugin</artifactId>
                         <executions>
                             <execution>
-                                <id>build-graalvm</id>
+                                <id>build-native</id>
                                 <goals>
                                     <goal>compile-no-fork</goal>
                                 </goals>
