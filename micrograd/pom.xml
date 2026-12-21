@@ -13,7 +13,7 @@
     <name>micrograd</name>
 
     <properties>
-        <start-class>micrograd.spring.Application</start-class>
+        <mainClass>micrograd.spring.Application</mainClass>
     </properties>
 
     <dependencies>

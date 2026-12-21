@@ -25,10 +25,10 @@ RUN groupadd -g 1001 totemsoft && useradd admin -g totemsoft -u 1001 -s/sbin/nol
 USER admin:totemsoft
 
 WORKDIR /app
-ARG EXECUTABLE_FILE=./micrograd/target/micrograd
-COPY ${EXECUTABLE_FILE} micrograd
+ARG EXECUTABLE_FILE=./${module}/target/${module}
+COPY ${EXECUTABLE_FILE} ${module}
 
 # FIXME: cannot create directory './logs': Permission denied
 #RUN mkdir -p ./logs
 
-ENTRYPOINT ["/bin/bash", "-c", "./micrograd"]
+ENTRYPOINT ["/bin/bash", "-c", "./${module}"]
