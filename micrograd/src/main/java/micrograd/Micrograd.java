@@ -43,8 +43,8 @@ public class Micrograd {
         predictions(mlp, trainingData);
     }
 
+    // Create n training examples with 'nin' features each
     private TrainingData initTraining(int nin, int n) throws IOException {
-        // Create n training examples with 'nin' features each
         // Label: 1.0 if (x1 + x2 > 1.0), otherwise -1.0.
         final TrainingData trainingData = new TrainingData(n);
         final List<List<Value>> inputs = trainingData.getInputs();
@@ -65,7 +65,7 @@ public class Micrograd {
         return trainingData;
     }
 
-    private void training(MLP mlp, TrainingData trainingData, int epochs, double learningRate) {
+    private void training(MLP mlp, TrainingData trainingData, int epochs, float learningRate) {
         final List<List<Value>> inputs = trainingData.getInputs();
         final List<Double> targets = trainingData.getTargets();
         final int n = inputs.size();

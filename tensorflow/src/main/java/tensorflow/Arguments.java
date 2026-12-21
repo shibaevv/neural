@@ -9,7 +9,7 @@ import lombok.Getter;
 @Builder
 public class Arguments {
 
-    public static final String DEFAULT_ARGS = "--nin=2 --n=100 --epochs=100 --learningRate=0.1 --nouts=16 --nouts=16 --nouts=1";
+    public static final String DEFAULT_ARGS = "--nin=2 --n=100 --epochs=100 --learningRate=0.1";
 
     /** Number of input features. */
     @Builder.Default
@@ -26,9 +26,5 @@ public class Arguments {
     /** Learning Rate. */
     @Builder.Default
     private float learningRate = 0.1f;
-
-    /** Number of MLP outs */
-    @Builder.Default
-    private int[] nouts = new int[] {16, 16, 1};
 
 }

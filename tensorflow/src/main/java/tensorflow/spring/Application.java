@@ -1,7 +1,6 @@
 package tensorflow.spring;
 
 import java.io.IOException;
-import java.util.List;
 
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
@@ -18,7 +17,7 @@ public class Application implements ApplicationRunner {
 
     /**
      * java -jar target/tensorflow-1.0.0-SNAPSHOT.jar
-     *    -Dspring-boot.run.arguments="--nin=2 --n=100 --epochs=100 --learningRate=0.1 --nouts=16 --nouts=16 --nouts=1"
+     *    -Dspring-boot.run.arguments="--nin=2 --n=100 --epochs=100 --learningRate=0.1"
      */
     public static void main(String[] args) {
         SpringApplication.run(Application.class, args);
@@ -41,10 +40,6 @@ public class Application implements ApplicationRunner {
             }
             if (args.containsOption("learningRate")) {
                 builder.learningRate(Float.valueOf(args.getOptionValues("learningRate").get(0)));
-            }
-            if (args.containsOption("nouts")) {
-                final List<String> nouts = args.getOptionValues("nouts");
-                builder.nouts(nouts.stream().mapToInt(Integer::parseInt).toArray());
             }
         } else {
             log.warn("Using default arguments:\n\t{}", Arguments.DEFAULT_ARGS);
