@@ -22,5 +22,5 @@ jobs:
       with:
         java-version: 26
         distribution: temurin
-    - name: Build Page Spring-boot JAR
+    - name: Build 'Neural' Spring-boot JAR(s)
       run: ./mvnw -B package --file pom.xml
