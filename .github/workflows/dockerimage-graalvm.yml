@@ -28,8 +28,8 @@ jobs:
         java-version: 25
         distribution: graalvm
         #components: native-image # default
-    - name: Build 'micrograd' Spring-boot JAR
-      run: ./mvnw -Pnative package --file pom.xml -pl micrograd
+    - name: Build 'Neural' Spring-boot JAR(s)
+      run: ./mvnw -Pnative package --file pom.xml
     - name: Build the Docker image
       run: docker build . --file docker/graalvm/Dockerfile --tag micrograd-graalvm
     - name: Authenticate

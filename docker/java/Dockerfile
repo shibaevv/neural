@@ -10,6 +10,11 @@ RUN echo $(cat /etc/os-release)
 #RUN apk add efs-utils
 #RUN systemctl enable --now amazon-ecs-volume-plugin
 
+ARG tag
+RUN echo "tag="$(tag)
+ENV TAG=${tag:-TBD}
+RUN echo "TAG=$TAG"
+
 # timezone
 ARG tz
 ENV TZ=${tz:-UTC}
@@ -21,9 +26,9 @@ RUN addgroup -S -g 1001 totemsoft && adduser -S admin -G totemsoft -u 1001 -s/sb
 USER admin:totemsoft
 
 WORKDIR /app
-ARG JAR_FILE=./micrograd/target/*.jar
-COPY ${JAR_FILE} neural.jar
+ARG JAR_FILE=./$TAG/target/*.jar
+COPY ${JAR_FILE} $TAG.jar
 
 RUN mkdir -p ./logs
 
-ENTRYPOINT ["java", "-jar", "neural.jar"]
+ENTRYPOINT ["java", "-jar", "$TAG.jar"]
