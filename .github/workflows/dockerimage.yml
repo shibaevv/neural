@@ -27,7 +27,7 @@ jobs:
       with:
         java-version: 26
         distribution: temurin
-    - name: Build Page Spring-boot JAR
+    - name: Build 'micrograd' Spring-boot JAR
       run: ./mvnw -B package --file pom.xml -pl micrograd
     - name: Build the Docker image
       run: docker build . --file docker/java/Dockerfile --tag micrograd
