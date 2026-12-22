@@ -10,6 +10,11 @@ import lombok.Getter;
 public class Arguments {
 
     public static final String DEFAULT_ARGS = "--nin=2 --n=100 --epochs=100 --learningRate=0.1";
+    public static final String ARGS_COMMENT =
+            "\tnin: Number of input features" + 
+            "\n\tn: Number of examples" +
+            "\n\tepochs: Number of training epochs/steps" +
+            "\n\tlearningRate: Learning Rate";
 
     /** Number of input features. */
     @Builder.Default

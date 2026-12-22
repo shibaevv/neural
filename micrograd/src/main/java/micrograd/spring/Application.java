@@ -47,7 +47,7 @@ public class Application implements ApplicationRunner {
                 builder.nouts(nouts.stream().mapToInt(Integer::parseInt).toArray());
             }
         } else {
-            log.warn("Using default arguments:\n\t{}", Arguments.DEFAULT_ARGS);
+            log.warn("Using default arguments: {}\n{}", Arguments.DEFAULT_ARGS, Arguments.ARGS_COMMENT);
         }
         new Micrograd().run(builder.build());
         log.info("Application completed!");

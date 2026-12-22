@@ -14,7 +14,7 @@ class TestMLP {
 
     @BeforeEach
     void init() {
-        log.warn("Using default arguments:\n\t{}", Arguments.DEFAULT_ARGS);
+        log.warn("Using default arguments: {}\n{}", Arguments.DEFAULT_ARGS, Arguments.ARGS_COMMENT);
         mArgs = Arguments.builder().build();
     }
 

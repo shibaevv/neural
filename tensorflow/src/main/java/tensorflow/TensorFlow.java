@@ -81,8 +81,8 @@ public class TensorFlow {
 
             // Define loss function MSE (mean squared error)
             final Sub<TFloat64> diff = tf.math.sub(yPredicted, yData);
-            final Pow<TFloat64> loss = tf.math.pow(diff, tf.constant(2.0d));
-            final Div<TFloat64> mse = tf.math.div(loss, tf.constant(2.0d * n));
+            final Pow<TFloat64> loss = tf.math.pow(diff, tf.constant(2d));
+            final Div<TFloat64> mse = tf.math.div(loss, tf.constant(2d * n));
 
             // Back-propagate gradients to variables for training
             final Op minimize = new GradientDescent(graph, learningRate).minimize(mse);
@@ -134,6 +134,7 @@ public class TensorFlow {
 
     // Create n training examples with 'nin' features each
     private TrainingData initTraining(int nin, int n) throws IOException {
+        // Label: 1.0 if (x1 + x2 > 1.0), otherwise -1.0.
         final TrainingData trainingData = new TrainingData(nin, n);
         final List<List<Double>> inputs = trainingData.getInputs();
         final List<Double> targets = trainingData.getTargets();
@@ -143,7 +144,6 @@ public class TensorFlow {
             final List<Double> values = rand.doubles(nin).boxed()
                     .collect(Collectors.toList());
             inputs.add(values);
-            // 10 * xValues[i] + 2 + 0.1 * (rnd.nextDouble() - 0.5)
             final double target = values.stream()
                     .mapToDouble(Double::doubleValue).sum() > 0.5 * nin ? 1.0 : -1.0;
             targets.add(target);
@@ -199,7 +199,7 @@ public class TensorFlow {
                 }
             }
         } else {
-            log.warn("Using default arguments:\n\t{}", Arguments.DEFAULT_ARGS);
+            log.warn("Using default arguments: {}\n{}", Arguments.DEFAULT_ARGS, Arguments.ARGS_COMMENT);
         }
         new TensorFlow().run(builder.build());
         log.info("Application completed!");

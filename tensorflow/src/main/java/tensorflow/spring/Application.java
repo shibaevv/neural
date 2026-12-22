@@ -42,7 +42,7 @@ public class Application implements ApplicationRunner {
                 builder.learningRate(Float.valueOf(args.getOptionValues("learningRate").get(0)));
             }
         } else {
-            log.warn("Using default arguments:\n\t{}", Arguments.DEFAULT_ARGS);
+            log.warn("Using default arguments: {}\n{}", Arguments.DEFAULT_ARGS, Arguments.ARGS_COMMENT);
         }
         new TensorFlow().run(builder.build());
         log.info("Application completed!");

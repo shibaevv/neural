@@ -83,7 +83,7 @@ public class Micrograd {
                 final List<Value> out = mlp.forward(x);
                 // Apply tanh activation at the output.
                 final Value pred = out.get(0).tanh();
-                // Compute mean squared error (MSE) loss
+                // Compute loss function MSE (mean squared error)
                 final Value diff = pred.sub(target);
                 final Value loss = diff.pow(2);
                 totalLoss = totalLoss.add(loss);
@@ -156,7 +156,7 @@ public class Micrograd {
                 builder.nouts(nouts.stream().mapToInt(Integer::intValue).toArray());
             }
         } else {
-            log.warn("Using default arguments:\n\t{}", Arguments.DEFAULT_ARGS);
+            log.warn("Using default arguments: {}\n{}", Arguments.DEFAULT_ARGS, Arguments.ARGS_COMMENT);
         }
         new Micrograd().run(builder.build());
         log.info("Application completed!");
