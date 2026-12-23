@@ -111,12 +111,11 @@ public class TensorFlow {
 
             try (final Session session = new Session(graph)) {
                 final var path = Path.of(storePath);
-                if (Files.notExists(path)) {
-                    Files.createDirectories(path);
-                }
                 if (Files.exists(path)) {
                     session.restore(storePrefix);
                     log.info("Restored the variables of the session's graph: {}", storePrefix);
+                } else {
+                    Files.createDirectories(path);
                 }
                 for (int step = 0; step < epochs; step++) {
                     // Train the model on data
