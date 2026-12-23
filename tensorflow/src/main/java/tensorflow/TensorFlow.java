@@ -1,6 +1,8 @@
 package tensorflow;
 
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -52,21 +54,19 @@ public class TensorFlow {
     }
 
     public void run(Arguments args) throws IOException {
-        final var nin = args.getNin();
-        final var n = args.getN();
-        final var epochs = args.getEpochs();
-        final var learningRate = args.getLearningRate();
-        final var trainingData = initTraining(nin, n);
-        training(trainingData, epochs, learningRate);
+        final var trainingData = initTraining(args.getNin(), args.getN());
+        training(trainingData, args.getEpochs(), args.getLearningRate(), args.getStorePath());
     }
 
-    private void training(TrainingData trainingData, int epochs, float learningRate) {
+    private void training(TrainingData trainingData, int epochs, float learningRate, String storePath) {
         final var inputs = trainingData.getInputs();
         final var targets = trainingData.getTargets();
         final var nin = trainingData.getNin(); // inputs.get(0).size();
         final var n = inputs.size();
+        final var storePrefix = storePath + getClass().getSimpleName();
         try (final Graph graph = new Graph()) {
             final Ops tf = Ops.create(graph);
+            //tf.withDevice(DeviceSpec.newBuilder().deviceType(DeviceType.CPU).build());
 
             // Define placeholders
             final Placeholder<TFloat64> xData = tf.placeholder(TFloat64.class, Placeholder.shape(Shape.of(nin)));
@@ -88,7 +88,13 @@ public class TensorFlow {
             final Op minimize = new GradientDescent(graph, learningRate).minimize(mse);
 
             final var yValues = targets.toArray(new Double[0]);
+
             try (final Session session = new Session(graph)) {
+                final var path = Path.of(storePath);
+                if (Files.exists(path)) {
+                    session.restore(storePrefix);
+                    log.info("Restored the variables of the session's graph: {}", storePrefix);
+                }
                 for (int step = 0; step < epochs; step++) {
                     // Train the model on data
                     for (List<Double> input : inputs) {
@@ -128,6 +134,9 @@ public class TensorFlow {
                     log.info("Step {}: Prediction: {}, Predicted: {}",
                             step, prediction, predictedY);
                 }
+
+                session.save(storePrefix);
+                log.info("Saved the variables of the session's graph: {}", storePrefix);
             }
         }
     }

@@ -9,12 +9,13 @@ import lombok.Getter;
 @Builder
 public class Arguments {
 
-    public static final String DEFAULT_ARGS = "--nin=2 --n=100 --epochs=100 --learningRate=0.1";
+    public static final String DEFAULT_ARGS = "--nin=2 --n=100 --epochs=100 --learningRate=0.1 --storePath=model/variables/";
     public static final String ARGS_COMMENT =
-            "\tnin: Number of input features" + 
-            "\n\tn: Number of examples" +
-            "\n\tepochs: Number of training epochs/steps" +
-            "\n\tlearningRate: Learning Rate";
+            "\tnin: Number of input features." + 
+            "\n\tn: Number of examples." +
+            "\n\tepochs: Number of training epochs/steps." +
+            "\n\tlearningRate: Learning Rate." +
+            "\n\tstorePath: The path where the files containing the variables state live.";
 
     /** Number of input features. */
     @Builder.Default
@@ -31,5 +32,9 @@ public class Arguments {
     /** Learning Rate. */
     @Builder.Default
     private float learningRate = 0.1f;
+
+    /** The path where the files containing the variables state live. */
+    @Builder.Default
+    private String storePath = "model/variables/";
 
 }

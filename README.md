@@ -4,6 +4,7 @@
 <details>
 <summary>Click to expand</summary>
 
+    curl -s "https://get.sdkman.io" | bash
     sdk list java
     sdk install java 26.0.2.1+1-tem
     sdk use java 26.0.2.1+1-tem
@@ -25,21 +26,22 @@
 
 ## Option 1: Using a Multi-Stage Dockerfile
     ./mvnw clean install
-    docker build . --file docker/java/Dockerfile -t page-builder
-    docker run -p 8080:8080 page-builder
+    docker build . --file docker/java/Dockerfile -t ${module}
+    docker run ${module}
 
 ## Option 2: Using Cloud Native Buildpacks (Dockerfile ignored)
-    ./mvnw spring-boot:build-image -Dspring-boot.build-image.imageName=page-builder-native
-    docker run -p 8080:8080 docker.io/library/page-builder-native:latest
+    ./mvnw spring-boot:build-image -Dspring-boot.build-image.imageName=${module}-native
+    docker run docker.io/library/${module}-native:latest
 
 ## Option 3: Using GraalVM Native Image technology
-    curl -s "https://get.sdkman.io" | bash
     sdk install java 25-graal
     ./mvnw -Pnative package
-    ./target/page-builder
+    ./target/${module}
 
 ## References
 * [Native Images with Spring Boot and GraalVM](https://www.baeldung.com/spring-native-intro)
 * [Building Native Images with Maven: An End-to-End Guide](https://graalvm.github.io/native-build-tools/latest/end-to-end-maven-guide.html)
 * [Spring Framework: Ahead of Time Optimizations](https://docs.spring.io/spring-framework/reference/core/aot.html#aot.hints.register-reflection)
 * [Download Oracle GraalVM](https://www.graalvm.org/downloads/)
+
+* [Backpropagation](https://en.wikipedia.org/wiki/Backpropagation)
