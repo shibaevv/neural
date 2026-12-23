@@ -58,8 +58,28 @@ public class TensorFlow {
         training(trainingData, args.getEpochs(), args.getLearningRate(), args.getStorePath());
     }
 
-    private void training(TrainingData trainingData, int epochs, float learningRate, String storePath) {
-        final var inputs = trainingData.getInputs();
+    // Create n training examples with 'nin' features each
+    private TrainingData initTraining(int nin, int n) throws IOException {
+        // Label: 1.0 if (x1 + x2 > 1.0), otherwise -1.0.
+        final TrainingData trainingData = new TrainingData(nin, n);
+        final List<List<Double>> inputs = trainingData.getInputs();
+        final List<Double> targets = trainingData.getTargets();
+        // fixed seed for reproducibility
+        final Random rand = new Random(1337); // 1337
+        for (int i = 0; i < n; i++) {
+            final List<Double> values = rand.doubles(nin).boxed()
+                    .collect(Collectors.toList());
+            inputs.add(values);
+            final double target = values.stream()
+                    .mapToDouble(Double::doubleValue).sum() > 0.5 * nin ? 1.0 : -1.0;
+            targets.add(target);
+            log.info("Training data: values={}, target={}", values, target);
+        }
+        return trainingData;
+    }
+
+    private void training(TrainingData trainingData, int epochs, float learningRate, String storePath) throws IOException {
+        final var inputs = trainingData.getInputs(); // xValues
         final var targets = trainingData.getTargets();
         final var nin = trainingData.getNin(); // inputs.get(0).size();
         final var n = inputs.size();
@@ -91,6 +111,9 @@ public class TensorFlow {
 
             try (final Session session = new Session(graph)) {
                 final var path = Path.of(storePath);
+                if (Files.notExists(path)) {
+                    Files.createDirectories(path);
+                }
                 if (Files.exists(path)) {
                     session.restore(storePrefix);
                     log.info("Restored the variables of the session's graph: {}", storePrefix);
@@ -139,26 +162,6 @@ public class TensorFlow {
                 log.info("Saved the variables of the session's graph: {}", storePrefix);
             }
         }
-    }
-
-    // Create n training examples with 'nin' features each
-    private TrainingData initTraining(int nin, int n) throws IOException {
-        // Label: 1.0 if (x1 + x2 > 1.0), otherwise -1.0.
-        final TrainingData trainingData = new TrainingData(nin, n);
-        final List<List<Double>> inputs = trainingData.getInputs();
-        final List<Double> targets = trainingData.getTargets();
-        // fixed seed for reproducibility
-        final Random rand = new Random(1337); // 1337
-        for (int i = 0; i < n; i++) {
-            final List<Double> values = rand.doubles(nin).boxed()
-                    .collect(Collectors.toList());
-            inputs.add(values);
-            final double target = values.stream()
-                    .mapToDouble(Double::doubleValue).sum() > 0.5 * nin ? 1.0 : -1.0;
-            targets.add(target);
-            log.info("Training data: values={}, target={}", values, target);
-        }
-        return trainingData;
     }
 
     private double prediction(Session session,
