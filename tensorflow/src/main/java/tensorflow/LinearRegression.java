@@ -1,6 +1,7 @@
 package tensorflow;
 
 import java.io.IOException;
+import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -30,13 +31,13 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
 /**
- * In this example TensorFlow finds the weight and bias of the linear regression during N epoch,
+ * In this example LinearRegression finds the weight and bias of the linear regression during N epoch,
  * training on observations one by one.
  * <p>
  * Also, the weight and bias are extracted and printed.
  */
 @Log4j2
-public class TensorFlow {
+public class LinearRegression {
 
     public static final String WEIGHT_VARIABLE_NAME = "weight";
     public static final String BIAS_VARIABLE_NAME = "bias";
@@ -45,7 +46,7 @@ public class TensorFlow {
     @RequiredArgsConstructor
     private static class TrainingData {
         private final int nin;
-        private final List<List<Double>> inputs; // xValues
+        private final List<List<Double>> samples; // xValues
         private final List<Double> targets; // yValues
 
         TrainingData(int nin, int n) {
@@ -62,14 +63,14 @@ public class TensorFlow {
     private TrainingData initTraining(int nin, int n) throws IOException {
         // Label: 1.0 if (x1 + x2 > 1.0), otherwise -1.0.
         final TrainingData trainingData = new TrainingData(nin, n);
-        final List<List<Double>> inputs = trainingData.getInputs();
+        final List<List<Double>> samples = trainingData.getSamples();
         final List<Double> targets = trainingData.getTargets();
         // fixed seed for reproducibility
         final Random rand = new Random(1337); // 1337
         for (int i = 0; i < n; i++) {
             final List<Double> values = rand.doubles(nin).boxed()
                     .collect(Collectors.toList());
-            inputs.add(values);
+            samples.add(values);
             final double target = values.stream()
                     .mapToDouble(Double::doubleValue).sum() > 0.5 * nin ? 1.0 : -1.0;
             targets.add(target);
@@ -79,11 +80,14 @@ public class TensorFlow {
     }
 
     private void training(TrainingData trainingData, int epochs, float learningRate, String storePath) throws IOException {
-        final var inputs = trainingData.getInputs(); // xValues
+        final var samples = trainingData.getSamples(); // xValues
         final var targets = trainingData.getTargets();
-        final var nin = trainingData.getNin(); // inputs.get(0).size();
-        final var n = inputs.size();
-        final var storePrefix = storePath + getClass().getSimpleName();
+        final var nin = trainingData.getNin(); // samples.get(0).size();
+        final var n = samples.size();
+        final var path = Path.of(storePath);
+        if (Files.notExists(path)) {
+            Files.createDirectories(path);
+        }
         try (final Graph graph = new Graph()) {
             final Ops tf = Ops.create(graph);
             //tf.withDevice(DeviceSpec.newBuilder().deviceType(DeviceType.CPU).build());
@@ -110,17 +114,18 @@ public class TensorFlow {
             final var yValues = targets.toArray(new Double[0]);
 
             try (final Session session = new Session(graph)) {
-                final var path = Path.of(storePath);
-                if (Files.exists(path)) {
-                    session.restore(storePrefix);
-                    log.info("Restored the variables of the session's graph: {}", storePrefix);
-                } else {
-                    Files.createDirectories(path);
+                final var filePrefix = getClass().getSimpleName();
+                final var storePrefix = storePath + filePrefix;
+                try (DirectoryStream<Path> stream = Files.newDirectoryStream(path, filePrefix + ".*")) {
+                    if (stream.iterator().hasNext()) {
+                        session.restore(storePrefix);
+                        log.info("Restored the variables of the session's graph: {}", storePrefix);
+                    }
                 }
                 for (int step = 0; step < epochs; step++) {
                     // Train the model on data
-                    for (List<Double> input : inputs) {
-                        final var xValues = input.toArray(new Double[0]);
+                    for (List<Double> sample : samples) {
+                        final var xValues = sample.toArray(new Double[0]);
                         for (int i = 0; i < xValues.length; i++) {
                             final Double[] x = xValues;
                             final Double target = yValues[i];
@@ -204,6 +209,9 @@ public class TensorFlow {
                     case "learningRate":
                         builder.learningRate(Float.valueOf(value));
                         break;
+                    case "storePath":
+                        builder.storePath(value);
+                        break;
                     default:
                         break;
                     }
@@ -212,7 +220,7 @@ public class TensorFlow {
         } else {
             log.warn("Using default arguments: {}\n{}", Arguments.DEFAULT_ARGS, Arguments.ARGS_COMMENT);
         }
-        new TensorFlow().run(builder.build());
+        new LinearRegression().run(builder.build());
         log.info("Application completed!");
     }
 

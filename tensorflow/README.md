@@ -18,6 +18,7 @@
 </details>
 
 ## References
+* [TensorFlow guide](https://www.tensorflow.org/guide)
 * [TensorFlow for Java](https://github.com/tensorflow/java)
 * [TensorFlow Java Examples](https://github.com/tensorflow/java-models)
 * [Install TensorFlow Java](https://tensorflow.github.io/java/install/)

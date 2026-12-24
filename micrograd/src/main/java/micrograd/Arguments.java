@@ -11,11 +11,11 @@ public class Arguments {
 
     public static final String DEFAULT_ARGS = "--nin=2 --n=100 --epochs=100 --learningRate=0.1 --nouts=16 --nouts=16 --nouts=1";
     public static final String ARGS_COMMENT =
-            "\tnin: Number of input features" + 
-            "\n\tn: Number of examples" +
-            "\n\tepochs: Number of training epochs/steps" +
-            "\n\tlearningRate: Learning Rate" +
-            "\n\tnouts: Number of MLP outs (both hidden and output)";
+            "\tnin: Number of input features." + 
+            "\n\tn: Number of samples." +
+            "\n\tepochs: Number of training epochs/steps." +
+            "\n\tlearningRate: Learning Rate." +
+            "\n\tnouts: Number of MLP outs (both hidden and output).";
 
     /** Number of input features. */
     @Builder.Default

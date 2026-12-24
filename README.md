@@ -44,4 +44,5 @@
 * [Spring Framework: Ahead of Time Optimizations](https://docs.spring.io/spring-framework/reference/core/aot.html#aot.hints.register-reflection)
 * [Download Oracle GraalVM](https://www.graalvm.org/downloads/)
 
+* [Neural network (machine learning)](https://en.wikipedia.org/wiki/Neural_network_(machine_learning))
 * [Backpropagation](https://en.wikipedia.org/wiki/Backpropagation)

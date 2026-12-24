@@ -9,7 +9,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 import lombok.extern.log4j.Log4j2;
 import tensorflow.Arguments;
-import tensorflow.TensorFlow;
+import tensorflow.LinearRegression;
 
 @SpringBootApplication
 @Log4j2
@@ -41,10 +41,13 @@ public class Application implements ApplicationRunner {
             if (args.containsOption("learningRate")) {
                 builder.learningRate(Float.valueOf(args.getOptionValues("learningRate").get(0)));
             }
+            if (args.containsOption("storePath")) {
+                builder.storePath(args.getOptionValues("storePath").get(0));
+            }
         } else {
             log.warn("Using default arguments: {}\n{}", Arguments.DEFAULT_ARGS, Arguments.ARGS_COMMENT);
         }
-        new TensorFlow().run(builder.build());
+        new LinearRegression().run(builder.build());
         log.info("Application completed!");
     }
 

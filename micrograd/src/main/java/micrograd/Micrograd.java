@@ -15,11 +15,11 @@ public class Micrograd {
 
     @Getter(value = AccessLevel.PACKAGE)
     private static class TrainingData {
-        private final List<List<Value>> inputs;
-        private final List<Double> targets;
+        private final List<List<Value>> samples; // xValues
+        private final List<Double> targets; // yValues
 
         TrainingData(int n) {
-            this.inputs = new ArrayList<>(n);
+            this.samples = new ArrayList<>(n);
             this.targets = new ArrayList<>(n);
         }
     }
@@ -47,15 +47,15 @@ public class Micrograd {
     private TrainingData initTraining(int nin, int n) throws IOException {
         // Label: 1.0 if (x1 + x2 > 1.0), otherwise -1.0.
         final TrainingData trainingData = new TrainingData(n);
-        final List<List<Value>> inputs = trainingData.getInputs();
+        final List<List<Value>> samples = trainingData.getSamples();
         final List<Double> targets = trainingData.getTargets();
         // fixed seed for reproducibility
         final Random rand = new Random(1337); // 1337
         for (int i = 0; i < n; i++) {
             final List<Double> values = rand.doubles(nin).boxed()
                     .collect(Collectors.toList());
-            // Each input is represented as a list of Value objects.
-            inputs.add(values.stream()
+            // Each sample is represented as a list of Value objects.
+            samples.add(values.stream()
                     .map(Value::of)
                     .collect(Collectors.toList()));
             final double target = values.stream()
@@ -66,9 +66,9 @@ public class Micrograd {
     }
 
     private void training(MLP mlp, TrainingData trainingData, int epochs, float learningRate) {
-        final List<List<Value>> inputs = trainingData.getInputs();
+        final List<List<Value>> samples = trainingData.getSamples();
         final List<Double> targets = trainingData.getTargets();
-        final int n = inputs.size();
+        final int n = samples.size();
         for (int step = 0; step < epochs; step++) {
             // Zero gradients from previous iteration.
             mlp.zeroGrad();
@@ -77,7 +77,7 @@ public class Micrograd {
             Value totalLoss = Value.of(0.0);
             // Process each training example.
             for (int i = 0; i < n; i++) {
-                final List<Value> x = inputs.get(i);
+                final List<Value> x = samples.get(i);
                 final double target = targets.get(i);
                 // Forward pass
                 final List<Value> out = mlp.forward(x);
@@ -108,14 +108,14 @@ public class Micrograd {
 
     private void predictions(MLP mlp, TrainingData trainingData) {
         log.info("\nFinal predictions on training data:");
-        final List<List<Value>> inputs = trainingData.getInputs();
-        final int n = inputs.size();
+        final List<List<Value>> samples = trainingData.getSamples();
+        final int n = samples.size();
         for (int i = 0; i < n; i++) {
-            final List<Value> x = inputs.get(i);
+            final List<Value> x = samples.get(i);
             final List<Value> out = mlp.forward(x);
             final Value pred = out.get(0).tanh();
             final int prediction = pred.getData() > 0 ? 1 : -1;
-            log.info("Input: {} Prediction: {} (tanh output: {})",
+            log.info("Sample: {} Prediction: {} (tanh output: {})",
                 x, prediction, pred.getData());
         }
     }
