@@ -55,7 +55,7 @@ public class LinearRegression {
         }
     }
 
-    public void run(Arguments args) throws IOException {
+    public void run(LinearRegressionArguments args) throws IOException {
         final var trainingData = initTraining(args.getNin(), args.getN());
         training(trainingData, args.getEpochs(), args.getLearningRate(), args.getStorePath());
     }
@@ -191,7 +191,7 @@ public class LinearRegression {
 
     public static void main(String[] args) throws IOException {
         log.info("Application started!");
-        final var builder = Arguments.builder();
+        final var builder = LinearRegressionArguments.builder();
         if (args.length > 0) {
             log.info("Arguments received: " + String.join(", ", args));
             for (String arg : args) {
@@ -221,7 +221,7 @@ public class LinearRegression {
                 }
             }
         } else {
-            log.warn("Using default arguments: {}\n{}", Arguments.DEFAULT_ARGS, Arguments.ARGS_COMMENT);
+            log.warn("Using default arguments: {}\n{}", LinearRegressionArguments.DEFAULT_ARGS, LinearRegressionArguments.ARGS_COMMENT);
         }
         new LinearRegression().run(builder.build());
         log.info("Application completed!");

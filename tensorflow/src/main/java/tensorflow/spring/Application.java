@@ -8,7 +8,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 import lombok.extern.log4j.Log4j2;
-import tensorflow.Arguments;
+import tensorflow.LinearRegressionArguments;
 import tensorflow.LinearRegression;
 
 @SpringBootApplication
@@ -26,7 +26,7 @@ public class Application implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) throws IOException {
         log.info("Application started!");
-        final var builder = Arguments.builder();
+        final var builder = LinearRegressionArguments.builder();
         if (args.getSourceArgs().length > 0) {
             log.info("Arguments received: " + String.join(", ", args.getSourceArgs()));
             if (args.containsOption("nin")) {
@@ -45,7 +45,7 @@ public class Application implements ApplicationRunner {
                 builder.storePath(args.getOptionValues("storePath").get(0));
             }
         } else {
-            log.warn("Using default arguments: {}\n{}", Arguments.DEFAULT_ARGS, Arguments.ARGS_COMMENT);
+            log.warn("Using default arguments: {}\n{}", LinearRegressionArguments.DEFAULT_ARGS, LinearRegressionArguments.ARGS_COMMENT);
         }
         new LinearRegression().run(builder.build());
         log.info("Application completed!");

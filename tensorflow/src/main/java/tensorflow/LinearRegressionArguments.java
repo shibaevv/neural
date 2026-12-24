@@ -7,7 +7,7 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 @Builder
-public class Arguments {
+public class LinearRegressionArguments {
 
     public static final String DEFAULT_ARGS = "--nin=2 --n=100 --epochs=100 --learningRate=0.1 --storePath=store";
     public static final String ARGS_COMMENT =
