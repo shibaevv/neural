@@ -1,5 +1,6 @@
 package tensorflow;
 
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
@@ -84,10 +85,12 @@ public class LinearRegression {
         final var targets = trainingData.getTargets();
         final var nin = trainingData.getNin(); // samples.get(0).size();
         final var n = samples.size();
-        final var path = Path.of(storePath);
-        if (Files.notExists(path)) {
-            Files.createDirectories(path);
+        final var dirPath = Path.of(storePath, "model", "variables");
+        if (Files.notExists(dirPath)) {
+            Files.createDirectories(dirPath);
         }
+        storePath = dirPath.toString();
+        storePath = storePath.endsWith(File.separator) ? storePath : storePath + File.separator;
         try (final Graph graph = new Graph()) {
             final Ops tf = Ops.create(graph);
             //tf.withDevice(DeviceSpec.newBuilder().deviceType(DeviceType.CPU).build());
@@ -116,7 +119,7 @@ public class LinearRegression {
             try (final Session session = new Session(graph)) {
                 final var filePrefix = getClass().getSimpleName();
                 final var storePrefix = storePath + filePrefix;
-                try (DirectoryStream<Path> stream = Files.newDirectoryStream(path, filePrefix + ".*")) {
+                try (DirectoryStream<Path> stream = Files.newDirectoryStream(dirPath, filePrefix + ".*")) {
                     if (stream.iterator().hasNext()) {
                         session.restore(storePrefix);
                         log.info("Restored the variables of the session's graph: {}", storePrefix);

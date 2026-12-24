@@ -9,7 +9,7 @@ import lombok.Getter;
 @Builder
 public class Arguments {
 
-    public static final String DEFAULT_ARGS = "--nin=2 --n=100 --epochs=100 --learningRate=0.1 --storePath=model/variables/";
+    public static final String DEFAULT_ARGS = "--nin=2 --n=100 --epochs=100 --learningRate=0.1 --storePath=store";
     public static final String ARGS_COMMENT =
             "\tnin: Number of input features." + 
             "\n\tn: Number of samples." +
@@ -35,6 +35,6 @@ public class Arguments {
 
     /** The path where the files containing the variables state live. */
     @Builder.Default
-    private String storePath = "model/variables/";
+    private String storePath = "store";
 
 }
