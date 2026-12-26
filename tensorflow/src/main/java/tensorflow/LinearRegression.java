@@ -1,6 +1,5 @@
 package tensorflow;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
@@ -57,7 +56,8 @@ public class LinearRegression {
 
     public void run(LinearRegressionArguments args) throws IOException {
         final var trainingData = initTraining(args.getNin(), args.getN());
-        training(trainingData, args.getEpochs(), args.getLearningRate(), args.getStorePath());
+        training(trainingData, args.getEpochs(), args.getLearningRate(),
+                args.getStorePath(), args.getModelName());
     }
 
     // Create n training examples with 'nin' features each
@@ -80,17 +80,20 @@ public class LinearRegression {
         return trainingData;
     }
 
-    private void training(TrainingData trainingData, int epochs, float learningRate, String storePath) throws IOException {
+    private void training(TrainingData trainingData, int epochs, float learningRate,
+            String storePath, String modelName) throws IOException {
         final var samples = trainingData.getSamples(); // xValues
         final var targets = trainingData.getTargets();
         final var nin = trainingData.getNin(); // samples.get(0).size();
         final var n = samples.size();
-        final var dirPath = Path.of(storePath, "model", "variables");
-        if (Files.notExists(dirPath)) {
-            Files.createDirectories(dirPath);
+
+        final var modelPath = Path.of(storePath, "models", modelName);
+        final var variablesPrefix = "variables";
+        final var variablesPath = Path.of(modelPath.toString(), variablesPrefix);
+        if (Files.notExists(variablesPath)) {
+            Files.createDirectories(variablesPath);
         }
-        storePath = dirPath.toString();
-        storePath = storePath.endsWith(File.separator) ? storePath : storePath + File.separator;
+        final var prefix = Path.of(variablesPath.toString(), variablesPrefix).toString();
         try (final Graph graph = new Graph()) {
             final Ops tf = Ops.create(graph);
             //tf.withDevice(DeviceSpec.newBuilder().deviceType(DeviceType.CPU).build());
@@ -117,12 +120,10 @@ public class LinearRegression {
             final var yValues = targets.toArray(new Double[0]);
 
             try (final Session session = new Session(graph)) {
-                final var filePrefix = getClass().getSimpleName();
-                final var storePrefix = storePath + filePrefix;
-                try (DirectoryStream<Path> stream = Files.newDirectoryStream(dirPath, filePrefix + ".*")) {
+                try (DirectoryStream<Path> stream = Files.newDirectoryStream(variablesPath, variablesPrefix + ".*")) {
                     if (stream.iterator().hasNext()) {
-                        session.restore(storePrefix);
-                        log.info("Restored the variables of the session's graph: {}", storePrefix);
+                        session.restore(prefix);
+                        log.info("Restored the variables of the session's graph: {}", prefix);
                     }
                 }
                 for (int step = 0; step < epochs; step++) {
@@ -165,8 +166,8 @@ public class LinearRegression {
                             step, prediction, predictedY);
                 }
 
-                session.save(storePrefix);
-                log.info("Saved the variables of the session's graph: {}", storePrefix);
+                session.save(prefix);
+                log.info("Saved the variables of the session's graph: {}", prefix);
             }
         }
     }
@@ -214,6 +215,9 @@ public class LinearRegression {
                         break;
                     case "storePath":
                         builder.storePath(value);
+                        break;
+                    case "modelName":
+                        builder.modelName(value);
                         break;
                     default:
                         break;

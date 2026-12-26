@@ -44,6 +44,9 @@ public class Application implements ApplicationRunner {
             if (args.containsOption("storePath")) {
                 builder.storePath(args.getOptionValues("storePath").get(0));
             }
+            if (args.containsOption("modelName")) {
+                builder.storePath(args.getOptionValues("modelName").get(0));
+            }
         } else {
             log.warn("Using default arguments: {}\n{}", LinearRegressionArguments.DEFAULT_ARGS, LinearRegressionArguments.ARGS_COMMENT);
         }

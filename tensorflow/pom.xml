@@ -14,6 +14,13 @@
 
     <properties>
         <start-class>tensorflow.spring.Application</start-class>
+        <!--
+        https://tensorflow.github.io/java/install/
+        TensorFlow Java runs on Java 11 and above, and supports out-of-the-box the following platforms:
+        * Ubuntu 20.04 or higher; 64-bit, x86
+        * Ubuntu 22.04 or higher; 64-bit, arm
+        * macOS 14 or higher; 64-bit, arm
+        -->
         <tensorflow.version>1.2.0</tensorflow.version>
     </properties>
 
@@ -63,7 +70,7 @@
 
     <profiles>
         <profile>
-            <id>x86_64</id>
+            <id>macosx-x86_64</id>
             <activation>
                 <os>
                     <family>mac</family>
@@ -73,6 +80,19 @@
             <properties>
                 <!-- TensorFlow Java 1.0 series and earlier has binaries for: macOS 12 or higher; 64-bit, x86 -->
                 <tensorflow.version>1.0.0</tensorflow.version>
+            </properties>
+        </profile>
+        <profile>
+            <id>windows-x86_64</id>
+            <activation>
+                <os>
+                    <family>windows</family>
+                    <arch>x86_64</arch>
+                </os>
+            </activation>
+            <properties>
+                <!-- Tensorflow Java 1.1 and earlier has binaries for: Windows 10 or higher; 64-bit, x86 -->
+                <tensorflow.version>1.1.0</tensorflow.version>
             </properties>
         </profile>
         <profile>
