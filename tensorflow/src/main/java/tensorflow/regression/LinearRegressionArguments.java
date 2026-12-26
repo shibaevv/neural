@@ -1,4 +1,4 @@
-package tensorflow;
+package tensorflow.regression;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

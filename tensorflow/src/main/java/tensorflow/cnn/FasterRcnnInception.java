@@ -126,7 +126,6 @@ import org.tensorflow.types.TString;
 import org.tensorflow.types.TUint8;
 
 import lombok.extern.log4j.Log4j2;
-import tensorflow.CnnArguments;
 
 /**
  * Loads an image using ReadFile and DecodeJpeg and then uses the saved model

@@ -5,7 +5,10 @@ import java.io.IOException;
 import org.junit.jupiter.api.Test;
 
 import lombok.extern.log4j.Log4j2;
+import tensorflow.cnn.CnnArguments;
 import tensorflow.cnn.FasterRcnnInception;
+import tensorflow.regression.LinearRegression;
+import tensorflow.regression.LinearRegressionArguments;
 
 @Log4j2
 class TensorFlowTest {

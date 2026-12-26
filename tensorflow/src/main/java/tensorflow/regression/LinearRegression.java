@@ -1,4 +1,4 @@
-package tensorflow;
+package tensorflow.regression;
 
 import java.io.IOException;
 import java.nio.file.DirectoryStream;

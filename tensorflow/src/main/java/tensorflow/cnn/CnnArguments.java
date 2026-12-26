@@ -1,4 +1,4 @@
-package tensorflow;
+package tensorflow.cnn;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
